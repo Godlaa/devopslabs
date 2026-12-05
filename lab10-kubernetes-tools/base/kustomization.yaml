@@ -1,0 +1,9 @@
+resources:
+  - ../../lab09-kubernetes/k8s
+labels:
+  - includeSelectors: true
+    pairs:
+      app: devops-course-2026
+images:
+  - name: flask
+    newTag: v5
