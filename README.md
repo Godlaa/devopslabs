@@ -14,6 +14,7 @@ devopslabs/
 │       ├── tasks/
 │       ├── handlers/
 │       └── templates/
+├── lab08-docker-compose/     # Compose: Flask+Redis и Prometheus+Grafana
 ├── .github/workflows/
 │   ├── devops_course_pipeline.yml
 │   └── lint.yml
@@ -105,3 +106,4 @@ curl -H 'Host: mehmat.ru' http://10.0.2.6:8080/
 | Работа | Реализация |
 | --- | --- |
 | [П07. Docker](lab07-docker-basics/) | Nginx на HTTP и HTTPS, перевыпуск сертификата через reload |
+| [П08. Docker Compose](lab08-docker-compose/) | Flask, Redis, Prometheus, Blackbox и дашборд Grafana |
