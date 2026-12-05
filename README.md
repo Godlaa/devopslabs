@@ -17,7 +17,10 @@ devopslabs/
 ├── lab08-docker-compose/     # Compose: Flask+Redis и Prometheus+Grafana
 ├── lab09-kubernetes/         # minikube: Flask+Redis, сервисы и RollingUpdate
 ├── lab10-kubernetes-tools/   # Helm и Kustomize
+├── lab11-cicd/               # Python, Docker Hub и Argo CD
 ├── .github/workflows/
+│   ├── cicd.yml
+│   ├── release.yml
 │   ├── devops_course_pipeline.yml
 │   └── lint.yml
 ├── presentations/            # Видеопрезентации лабораторных
@@ -111,3 +114,4 @@ curl -H 'Host: mehmat.ru' http://10.0.2.6:8080/
 | [П08. Docker Compose](lab08-docker-compose/) | Flask, Redis, Prometheus, Blackbox и дашборд Grafana |
 | [П09. Kubernetes](lab09-kubernetes/) | Пять реплик Flask, Redis, LoadBalancer, RollingUpdate и откат |
 | [П10. Helm и Kustomize](lab10-kubernetes-tools/) | Чарт мониторинга `promgra` и два окружения Flask с отдельными Redis |
+| [П11. CI/CD](lab11-cicd/) | GitHub Actions, тестирование Python и Docker, публикация образа в Docker Hub и синхронизация через Argo CD |
