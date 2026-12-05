@@ -1,0 +1,5 @@
+resources:
+  - flask.yml
+  - flask-service.yml
+  - redis.yml
+  - redis-service.yml
