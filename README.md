@@ -7,6 +7,7 @@ devopslabs/
 ├── lab02-03/                 # Docker Compose, Nginx, worker и cron
 ├── lab04/                    # Установка Nginx через Ansible
 ├── lab05-nmap/               # Сканирование порта 80 через Ansible
+├── lab07-docker-basics/      # Docker: Nginx + HTTPS и перевыпуск сертификата
 ├── lab07-nginx-role/         # Роль Nginx с виртуальными хостами
 │   └── roles/nginx_vhosts/
 │       ├── defaults/
@@ -98,3 +99,9 @@ curl -H 'Host: mehmat.ru' http://10.0.2.6:8080/
   через `ansible-lint` и `ansible-playbook --syntax-check`.
 
 Версии Ansible и ansible-lint для CI указаны в `requirements-ci.txt`.
+
+## Практические работы П07–П12
+
+| Работа | Реализация |
+| --- | --- |
+| [П07. Docker](lab07-docker-basics/) | Nginx на HTTP и HTTPS, перевыпуск сертификата через reload |

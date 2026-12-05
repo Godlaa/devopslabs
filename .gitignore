@@ -34,3 +34,5 @@ __pycache__/
 Thumbs.db
 .idea/
 .vscode/
+
+lab07-docker-basics/nginx/certs/
