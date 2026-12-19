@@ -18,6 +18,7 @@ devopslabs/
 ├── lab09-kubernetes/         # minikube: Flask+Redis, сервисы и RollingUpdate
 ├── lab10-kubernetes-tools/   # Helm и Kustomize
 ├── lab11-cicd/               # Python, Docker Hub и Argo CD
+├── lab12-terraform/          # Yandex Cloud, dev и prod
 ├── .github/workflows/
 │   ├── cicd.yml
 │   ├── release.yml
@@ -115,3 +116,4 @@ curl -H 'Host: mehmat.ru' http://10.0.2.6:8080/
 | [П09. Kubernetes](lab09-kubernetes/) | Пять реплик Flask, Redis, LoadBalancer, RollingUpdate и откат |
 | [П10. Helm и Kustomize](lab10-kubernetes-tools/) | Чарт мониторинга `promgra` и два окружения Flask с отдельными Redis |
 | [П11. CI/CD](lab11-cicd/) | GitHub Actions, тестирование Python и Docker, публикация образа в Docker Hub и синхронизация через Argo CD |
+| [П12. Terraform](lab12-terraform/) | Dev и prod в Yandex Cloud, в каждом сеть и две ВМ с доступом по SSH через front |
