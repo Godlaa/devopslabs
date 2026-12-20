@@ -1,0 +1,3 @@
+grafanaPort: 3113
+grafanaPassword: grafana
+externalIP: ""

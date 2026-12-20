@@ -1,0 +1,14 @@
+name: lab08-app
+services:
+  web:
+    build: .
+    ports:
+      - "127.0.0.1:8001:5000"
+    depends_on:
+      - redis
+  redis:
+    image: redis:alpine
+
+networks:
+  default:
+    name: lab08

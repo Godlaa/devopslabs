@@ -1,0 +1,40 @@
+name: Lab 11 CI
+
+on:
+  push:
+    branches: [dev, develop]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: pip install -r lab11-cicd/requirements.txt
+      - run: pylint --disable=missing-module-docstring,missing-function-docstring lab11-cicd/server/application.py
+
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: pip install -r lab11-cicd/requirements.txt
+      - run: pytest -q lab11-cicd/server
+
+  build-test:
+    needs: [lint, unit-tests]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t devops-psu:test lab11-cicd/server
+      - run: docker run -d -p 127.0.0.1:8000:8000 devops-psu:test
+      - run: curl -fsS --retry 5 --retry-all-errors http://127.0.0.1:8000/ -o response.html
+      - run: cmp lab11-cicd/server/index.html response.html
