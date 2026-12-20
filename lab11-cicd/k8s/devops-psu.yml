@@ -12,7 +12,7 @@ spec:
     spec:
       containers:
         - name: server
-          image: devops-psu:local
+          image: godlaa/devops-psu:1696f3cb9d4177a8f3e08294612c4cba80aa4e21
           ports:
             - containerPort: 8000
           readinessProbe:
