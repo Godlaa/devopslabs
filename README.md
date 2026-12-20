@@ -27,14 +27,18 @@ devopslabs/
 ├── presentations/            # Видеопрезентации лабораторных
 │   ├── lab02-03/Lab2-3.webp
 │   ├── lab04-05-07-1/lab4-7.webp
-│   └── lab07-2/lab7.webp
+│   ├── lab07-2/lab7.webp
+│   ├── lab07-08/lab7-8.webp
+│   ├── lab09-10/lab9-10.webp
+│   ├── lab11/lab11.webp
+│   └── lab12/lab12.webp
 ├── requirements-ci.txt
 └── README.md
 ```
 
 ## Видеопрезентации
 
-Лабораторные 2–3 и 4–5–7.1 объединены в общие записи. Формат — анимированный WebP.
+Лабораторные 2–3, 4–5–7.1, 7–8 и 9–10 объединены в общие записи. Формат — анимированный WebP.
 
 | Лабораторная | Материалы | Запись |
 | --- | --- | --- |
@@ -43,6 +47,12 @@ devopslabs/
 | 5 | [Переменные и Nmap](lab05-nmap/) | [4–5–7.1](presentations/lab04-05-07-1/lab4-7.webp) |
 | 7.1 | [Роль Nginx](lab07-nginx-role/) | [4–5–7.1](presentations/lab04-05-07-1/lab4-7.webp) |
 | 7.2 | [GitHub Actions](.github/workflows/) | [7.2](presentations/lab07-2/lab7.webp) |
+| 7 | [Docker и Nginx](lab07-docker-basics/) | [7–8](presentations/lab07-08/lab7-8.webp) |
+| 8 | [Docker Compose и мониторинг](lab08-docker-compose/) | [7–8](presentations/lab07-08/lab7-8.webp) |
+| 9 | [Kubernetes](lab09-kubernetes/) | [9–10](presentations/lab09-10/lab9-10.webp) |
+| 10 | [Helm и Kustomize](lab10-kubernetes-tools/) | [9–10](presentations/lab09-10/lab9-10.webp) |
+| 11 | [GitHub Actions и Argo CD](lab11-cicd/) | [11](presentations/lab11/lab11.webp) |
+| 12 | [Terraform и Yandex Cloud](lab12-terraform/) | [12](presentations/lab12/lab12.webp) |
 
 ## Лабораторные 2–3: Docker Compose
 
@@ -107,13 +117,95 @@ curl -H 'Host: mehmat.ru' http://10.0.2.6:8080/
 
 Версии Ansible и ansible-lint для CI указаны в `requirements-ci.txt`.
 
-## Практические работы П07–П12
+## П07 — Docker и Nginx
 
-| Работа | Реализация |
-| --- | --- |
-| [П07. Docker](lab07-docker-basics/) | Nginx на HTTP и HTTPS, перевыпуск сертификата через reload |
-| [П08. Docker Compose](lab08-docker-compose/) | Flask, Redis, Prometheus, Blackbox и дашборд Grafana |
-| [П09. Kubernetes](lab09-kubernetes/) | Пять реплик Flask, Redis, LoadBalancer, RollingUpdate и откат |
-| [П10. Helm и Kustomize](lab10-kubernetes-tools/) | Чарт мониторинга `promgra` и два окружения Flask с отдельными Redis |
-| [П11. CI/CD](lab11-cicd/) | GitHub Actions, тестирование Python и Docker, публикация образа в Docker Hub и синхронизация через Argo CD |
-| [П12. Terraform](lab12-terraform/) | Dev и prod в Yandex Cloud, в каждом сеть и две ВМ с доступом по SSH через front |
+Nginx в контейнере отдаёт статическую страницу по HTTP на порту `54321`
+и по HTTPS на `54322`. Скрипт `renew-cert.sh` перевыпускает самоподписанный
+сертификат и перезагружает конфигурацию Nginx без перезапуска контейнера.
+
+```bash
+cd lab07-docker-basics
+./deploy.sh
+curl http://localhost:54321/
+curl -k https://localhost:54322/
+./renew-cert.sh
+```
+
+## П08 — Docker Compose и мониторинг
+
+Flask хранит счётчик посещений в Redis и отдаёт метрику `view_count` на `/metrics`.
+Blackbox Exporter проверяет доступность приложения, `etis.psu.ru` и `student.psu.ru`.
+Prometheus собирает метрики, Grafana показывает графики посещаемости и доступности.
+
+```bash
+cd lab08-docker-compose
+./up.sh
+curl http://localhost:8001/
+curl http://localhost:8001/metrics
+```
+
+## П09 — Kubernetes
+
+В minikube работают пять реплик Flask из П08 и один Redis. Сервис
+`LoadBalancer` распределяет запросы между подами Flask на порту `8000`.
+В ответе видны версия приложения, имя пода и общий счётчик посещений.
+
+```bash
+cd lab09-kubernetes
+minikube start --driver=docker
+./scripts/build-images.sh v1
+./scripts/deploy.sh
+kubectl get pods,svc
+```
+
+Для доступа к сервису в отдельном терминале запускается `minikube tunnel`.
+Обновление до `v5` и откат к предыдущей версии выполняются из `lab09-kubernetes/`.
+
+```bash
+./scripts/update.sh v5
+./scripts/rollback.sh
+```
+
+## П10 — Helm и Kustomize
+
+Kustomize использует манифесты П09 и образ `flask:v5` для двух окружений.
+В `dev` работают две реплики Flask на порту `54321`, в `prod` — пять на `8000`.
+У каждого окружения свой Redis. Helm-чарт `promgra` разворачивает Prometheus,
+Blackbox Exporter и Grafana. При обновлении чарта порт Grafana меняется с `3113` на `3456`.
+
+```bash
+cd lab10-kubernetes-tools
+kubectl apply -k dev
+kubectl apply -k prod
+helm install promgra ./promgra
+helm upgrade promgra ./promgra --set grafanaPort=3456
+```
+
+## П11 — CI/CD
+
+HTTP-сервер на Python, два теста и Dockerfile.
+
+- [CI](.github/workflows/cicd.yml) при pull request и push в `dev` или `develop`
+  запускает pylint и pytest, собирает образ и сверяет ответ контейнера с `index.html`.
+- [Release](.github/workflows/release.yml) при изменении сервера, манифестов или
+  самого workflow в `main` публикует образ в Docker Hub с тегом SHA коммита
+  и обновляет манифест в ветке `release`.
+- [Argo CD](lab11-cicd/argocd.yaml) отслеживает ветку `release` и автоматически
+  обновляет приложение в Kubernetes. Сервис доступен на порту `12345`.
+
+## П12 — Terraform и Yandex Cloud
+
+Terraform создаёт по две ВМ Ubuntu в окружениях `dev` и `prod`.
+В `dev` используется существующая подсеть `default-ru-central1-a`,
+для `prod` создаются отдельная сеть и подсеть `10.20.0.0/24`.
+В каждом окружении у `front` есть публичный IP для SSH, у `back` — только внутренний.
+
+```bash
+cd lab12-terraform
+terraform init
+terraform validate
+terraform plan
+terraform apply
+terraform output addresses
+terraform destroy
+```

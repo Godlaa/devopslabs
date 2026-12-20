@@ -1,10 +1,12 @@
 # П12 — Terraform
 
 Два окружения в Yandex Cloud — `env/dev` и `env/prod`.
-Оба используют общие модули `modules/vpc` и `modules/compute`.
+В `dev` используется существующая подсеть `default-ru-central1-a`.
+Для `prod` модуль `modules/vpc` создаёт сеть и подсеть `10.20.0.0/24`.
 
-В каждом окружении своя сеть, подсеть и две ВМ Ubuntu. У front есть
-публичный адрес для SSH, у back только внутренний. Адреса всех ВМ доступны в `addresses`.
+Модуль `modules/compute` создаёт по две ВМ Ubuntu в каждом окружении.
+У `front` есть публичный адрес для SSH, у `back` — только внутренний.
+Адреса всех ВМ доступны в `addresses`.
 
 ```bash
 terraform init
