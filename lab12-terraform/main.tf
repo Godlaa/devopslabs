@@ -6,9 +6,7 @@ terraform {
   }
 }
 
-provider "yandex" {
-  zone = "ru-central1-d"
-}
+provider "yandex" {}
 
 variable "ssh_key_path" {
   type    = string

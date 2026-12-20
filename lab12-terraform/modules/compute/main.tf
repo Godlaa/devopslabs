@@ -8,6 +8,7 @@ terraform {
 
 variable "name" { type = string }
 variable "subnet_id" { type = string }
+variable "zone" { type = string }
 variable "ssh_key" { type = string }
 
 data "yandex_compute_image" "ubuntu" {
@@ -17,6 +18,7 @@ data "yandex_compute_image" "ubuntu" {
 resource "yandex_compute_instance" "vm" {
   for_each    = toset(["front", "back"])
   name        = "${var.name}-${each.key}"
+  zone        = var.zone
   platform_id = "standard-v3"
 
   resources {
@@ -28,7 +30,8 @@ resource "yandex_compute_instance" "vm" {
   boot_disk {
     initialize_params {
       image_id = data.yandex_compute_image.ubuntu.id
-      size     = 15
+      type     = each.key == "front" ? "network-ssd" : "network-hdd"
+      size     = each.key == "front" ? 10 : 15
     }
   }
 
